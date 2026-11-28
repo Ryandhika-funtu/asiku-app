@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#002240" />
+  <meta name="theme-color" content="#E15B88" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>ASI-Ku — Sistem Manajemen Stok ASI & Pumping</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
@@ -19,15 +19,20 @@
         extend: {
           fontFamily: {
             sans: ['"Inter"', 'sans-serif'],
+            heading: ['"Plus Jakarta Sans"', 'sans-serif'],
           },
           colors: {
-            navy: '#002240',
-            brandBlue: '#1D63DC',
-            brandBlueLight: '#EFF6FF',
-            brandGreen: '#10895A',
-            brandGreenLight: '#ECFDF5',
-            surface: '#F8FAFC',
-            borderLight: '#E2E8F0'
+            plumDark: '#3B1829',
+            rosePrimary: '#E15B88',
+            roseSoft: '#FDF2F6',
+            roseBorder: '#F6D5E1',
+            blushBg: '#FFF9FB',
+            sageGreen: '#2D8A68',
+            sageSoft: '#ECFDF5',
+            lavenderSoft: '#F5F3FF',
+            lavenderText: '#7C3AED',
+            peachSoft: '#FFF7ED',
+            peachText: '#C2410C'
           }
         }
       }
@@ -35,18 +40,17 @@
   </script>
   <style>
     body {
-      background-color: #F8FAFC;
-      color: #002240;
+      background-color: #FFF9FB;
+      color: #3B1829;
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
     }
-    .card-pro {
+    .card-girly {
       background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      box-shadow: 0 1px 3px rgba(0, 34, 64, 0.04), 0 4px 12px rgba(0, 34, 64, 0.02);
+      border: 1px solid #F6D5E1;
+      box-shadow: 0 2px 6px rgba(225, 91, 136, 0.05), 0 8px 20px rgba(59, 24, 41, 0.02);
     }
-    /* Fix iOS Safari input date/time overflow */
     input[type="date"],
     input[type="time"],
     select {
@@ -73,37 +77,39 @@
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- LOADING OVERLAY -->
-  <div id="loading-overlay" class="fixed inset-0 bg-white/85 backdrop-blur-xs z-40 hidden flex-col items-center justify-center">
-    <div class="w-11 h-11 rounded-xl bg-brandBlueLight border border-blue-200 flex items-center justify-center">
-      <svg class="w-5 h-5 text-brandBlue animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+  <div id="loading-overlay" class="fixed inset-0 bg-blushBg/85 backdrop-blur-xs z-40 hidden flex-col items-center justify-center">
+    <div class="w-12 h-12 rounded-2xl bg-roseSoft border border-roseBorder flex items-center justify-center shadow-xs">
+      <svg class="w-5 h-5 text-rosePrimary animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
       </svg>
     </div>
-    <p id="loading-text" class="mt-3 text-xs font-semibold text-navy tracking-wide">Menyinkronkan data...</p>
+    <p id="loading-text" class="mt-3 text-xs font-semibold text-plumDark tracking-wide">Menyinkronkan data...</p>
   </div>
 
   <!-- PIN LOGIN SCREEN -->
-  <section id="pin-screen" class="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-surface">
-    <div class="w-full max-w-sm card-pro rounded-2xl p-7 text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-navy text-white flex items-center justify-center mb-4 shadow-sm">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 3h6v3H9zM10 1h4v2h-4z" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="7" y="6" width="10" height="16" rx="3"/>
-          <path d="M7 13h10M10 10h2M10 16h2" stroke-linecap="round"/>
+  <section id="pin-screen" class="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-blushBg">
+    <div class="w-full max-w-sm card-girly rounded-3xl p-7 text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rosePrimary to-pink-400 text-white flex items-center justify-center mb-4 shadow-md shadow-rosePrimary/25">
+        <!-- Custom Editorial Baby Bottle SVG -->
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M10 2h4v2.5h-4z" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.5 4.5h7v2.5h-7z" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="7" y="7" width="10" height="14" rx="3.5"/>
+          <path d="M7 13.5h10M10 10.5h1.5M10 16.5h1.5" stroke-linecap="round"/>
         </svg>
       </div>
-      <h1 id="login-app-title" class="text-xl font-bold text-navy tracking-tight">ASI-Ku</h1>
-      <p id="login-subtitle" class="text-xs text-slate-500 mt-1">Masukkan PIN akses untuk mengelola stok ASI</p>
+      <h1 id="login-app-title" class="font-heading text-xl font-bold text-plumDark tracking-tight">ASI-Ku</h1>
+      <p id="login-subtitle" class="text-xs text-rose-900/60 mt-1">Masukkan PIN untuk membuka catatan stok ASI</p>
 
       <div class="my-6">
         <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-          class="w-44 text-center text-xl font-bold tracking-[0.45em] py-3 px-4 rounded-xl bg-surface border border-slate-300 focus:border-brandBlue focus:ring-2 focus:ring-blue-100 focus:outline-none text-navy" />
+          class="w-44 text-center text-xl font-bold tracking-[0.45em] py-3 px-4 rounded-2xl bg-roseSoft/70 border border-roseBorder focus:border-rosePrimary focus:ring-2 focus:ring-rosePrimary/20 focus:outline-none text-plumDark" />
       </div>
 
-      <button onclick="handleLogin()" class="btn-press w-full py-3 rounded-xl bg-navy text-white font-semibold text-sm shadow-sm hover:bg-slate-800 transition">
+      <button onclick="handleLogin()" class="btn-press w-full py-3 rounded-2xl bg-rosePrimary text-white font-semibold text-sm shadow-md shadow-rosePrimary/25 hover:bg-pink-600 transition">
         Masuk
       </button>
-      <p class="text-[11px] text-slate-400 mt-4">Database tersinkronisasi untuk Bunda & Ayah</p>
+      <p class="text-[11px] text-rose-900/45 mt-4">Tersinkronisasi untuk Bunda & Ayah</p>
     </div>
   </section>
 
@@ -111,36 +117,36 @@
   <div id="main-app" class="hidden max-w-lg mx-auto">
     
     <!-- TOP HEADER -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-3.5 border-b border-borderLight">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 py-3.5 border-b border-roseBorder">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-navy text-white flex items-center justify-center">
+          <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-rosePrimary to-pink-400 text-white flex items-center justify-center shadow-xs">
+            <!-- Custom Milk Drop & Heart Emblem -->
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 3h6v3H9zM10 1h4v2h-4z" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="7" y="6" width="10" height="16" rx="3"/>
-              <path d="M7 13h10" stroke-linecap="round"/>
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              <path d="M12 15.5c-1.4-1.1-2.5-2.1-2.5-3.3a1.5 1.5 0 0 1 2.5-1.1 1.5 1.5 0 0 1 2.5 1.1c0 1.2-1.1 2.2-2.5 3.3z" fill="currentColor" stroke="none"/>
             </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 id="header-app-name" class="text-base font-bold text-navy truncate">ASI-Ku</h1>
-              <span id="role-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-navy text-white tracking-wider">ADMIN</span>
+              <h1 id="header-app-name" class="font-heading text-base font-bold text-plumDark truncate">ASI-Ku</h1>
+              <span id="role-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-plumDark text-white tracking-wider">ADMIN</span>
             </div>
-            <p id="header-greeting" class="text-xs text-slate-500 truncate">Bunda Ratna</p>
+            <p id="header-greeting" class="text-xs text-rose-900/60 truncate">Bunda Ratna</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-notif-bell" onclick="requestNotificationPermission()" title="Status Notifikasi"
-            class="btn-press relative p-2.5 rounded-xl bg-surface text-navy border border-borderLight hover:bg-slate-100">
+            class="btn-press relative p-2.5 rounded-xl bg-roseSoft text-rosePrimary border border-roseBorder hover:bg-pink-100/70">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
-            <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+            <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white"></span>
           </button>
           <button onclick="refreshDashboard()" title="Segarkan Data"
-            class="btn-press p-2.5 rounded-xl bg-surface text-navy border border-borderLight hover:bg-slate-100">
+            class="btn-press p-2.5 rounded-xl bg-roseSoft text-plumDark border border-roseBorder hover:bg-pink-100/70">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M23 4v6h-6M1 20v-6h6"/>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -150,15 +156,15 @@
       </div>
 
       <!-- iOS PWA INSTALL BANNER -->
-      <div id="ios-install-banner" class="hidden mt-3 p-3 rounded-xl bg-brandBlueLight border border-blue-200 text-xs text-navy">
+      <div id="ios-install-banner" class="hidden mt-3 p-3 rounded-2xl bg-lavenderSoft border border-purple-200 text-xs text-plumDark">
         <div class="flex items-start gap-2.5">
-          <svg class="w-4 h-4 text-brandBlue shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="w-4 h-4 text-lavenderText shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
             <line x1="12" y1="18" x2="12.01" y2="18"/>
           </svg>
           <div>
-            <p class="font-semibold text-navy">Aktifkan Notifikasi di iPhone:</p>
-            <p class="text-slate-600 mt-0.5 leading-relaxed">Tekan ikon <b>Share</b> pada Safari lalu pilih <b>Add to Home Screen</b>. Buka aplikasi dari layar utama agar pengingat aktif.</p>
+            <p class="font-semibold text-plumDark">Aktifkan Notifikasi di iPhone:</p>
+            <p class="text-rose-950/70 mt-0.5 leading-relaxed">Tekan ikon <b>Share</b> pada Safari lalu pilih <b>Add to Home Screen</b>. Buka aplikasi dari layar utama agar pengingat berbunyi.</p>
           </div>
         </div>
       </div>
@@ -168,51 +174,51 @@
     <main id="tab-home" class="px-4 pt-4 space-y-4">
       
       <!-- Next Pumping Schedule Card -->
-      <div class="card-pro rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div class="card-girly rounded-2xl p-4 bg-gradient-to-r from-roseSoft/80 via-white to-peachSoft/60 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 shrink-0 rounded-xl bg-brandBlueLight text-brandBlue flex items-center justify-center">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-white border border-roseBorder text-rosePrimary flex items-center justify-center shadow-2xs">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="13" r="8"/>
               <path d="M12 9v4l2.5 2.5M9 2h6"/>
             </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Jadwal Pumping Berikutnya</p>
-            <p id="next-pump-countdown" class="text-sm font-bold text-navy truncate mt-0.5">Belum ada riwayat</p>
-            <p id="last-pump-info" class="text-[11px] text-slate-500 truncate">Catat sesi pertama di menu Pumping</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-rosePrimary">Jadwal Pumping Berikutnya</p>
+            <p id="next-pump-countdown" class="text-sm font-bold text-plumDark truncate mt-0.5">Belum ada riwayat</p>
+            <p id="last-pump-info" class="text-[11px] text-rose-900/60 truncate">Catat sesi pertama di menu Pumping</p>
           </div>
         </div>
-        <button onclick="switchTab('pumping')" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-brandBlue text-white text-xs font-semibold hover:bg-blue-700 transition">
+        <button onclick="switchTab('pumping')" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-rosePrimary text-white text-xs font-semibold shadow-xs hover:bg-pink-600 transition">
           Mulai Sesi
         </button>
       </div>
 
       <!-- Summary Metrics -->
       <div class="grid grid-cols-3 gap-2.5">
-        <div class="card-pro rounded-xl p-3">
-          <p class="text-[11px] font-medium text-slate-500">Total Stok</p>
-          <p id="stat-total-ml" class="text-base font-bold text-navy mt-1">0 ml</p>
-          <span id="stat-total-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">0 kantong</span>
+        <div class="card-girly rounded-2xl p-3">
+          <p class="text-[11px] font-medium text-rose-900/60">Total Stok</p>
+          <p id="stat-total-ml" class="font-heading text-base font-bold text-plumDark mt-1">0 ml</p>
+          <span id="stat-total-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-roseSoft text-rosePrimary">0 kantong</span>
         </div>
-        <div class="card-pro rounded-xl p-3">
-          <p class="text-[11px] font-medium text-slate-500">Chiller</p>
-          <p id="stat-chiller-ml" class="text-base font-bold text-brandBlue mt-1">0 ml</p>
-          <span id="stat-chiller-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-brandBlueLight text-brandBlue">0 kantong</span>
+        <div class="card-girly rounded-2xl p-3">
+          <p class="text-[11px] font-medium text-rose-900/60">Chiller</p>
+          <p id="stat-chiller-ml" class="font-heading text-base font-bold text-lavenderText mt-1">0 ml</p>
+          <span id="stat-chiller-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-lavenderSoft text-lavenderText">0 kantong</span>
         </div>
-        <div class="card-pro rounded-xl p-3">
-          <p class="text-[11px] font-medium text-slate-500">Freezer</p>
-          <p id="stat-freezer-ml" class="text-base font-bold text-brandGreen mt-1">0 ml</p>
-          <span id="stat-freezer-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-brandGreenLight text-brandGreen">0 kantong</span>
+        <div class="card-girly rounded-2xl p-3">
+          <p class="text-[11px] font-medium text-rose-900/60">Freezer</p>
+          <p id="stat-freezer-ml" class="font-heading text-base font-bold text-sageGreen mt-1">0 ml</p>
+          <span id="stat-freezer-bags" class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sageSoft text-sageGreen">0 kantong</span>
         </div>
       </div>
 
       <!-- Section Title & Add Stock Button -->
       <div class="flex items-center justify-between gap-2 pt-1">
         <div>
-          <h2 class="text-sm font-bold text-navy">Inventaris Kantong ASI (FIFO)</h2>
-          <p class="text-[11px] text-slate-500">Diurutkan dari tanggal perah terlama</p>
+          <h2 class="font-heading text-sm font-bold text-plumDark">Inventaris Kantong ASI (FIFO)</h2>
+          <p class="text-[11px] text-rose-900/60">Diurutkan dari tanggal perah terlama</p>
         </div>
-        <button onclick="openAddStockModal()" class="btn-press shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brandGreen text-white text-xs font-semibold hover:bg-emerald-700 transition">
+        <button onclick="openAddStockModal()" class="btn-press shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sageGreen text-white text-xs font-semibold shadow-xs hover:bg-emerald-700 transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
@@ -220,55 +226,55 @@
         </button>
       </div>
 
-      <!-- Location Filter Chips (Clean Text, No Emoji) -->
+      <!-- Location Filter Chips -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="setFilterLokasi('ALL')" data-filter="ALL" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white whitespace-nowrap">Semua Stok</button>
-        <button onclick="setFilterLokasi('EXPIRING')" data-filter="EXPIRING" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-borderLight text-slate-600 whitespace-nowrap">Segera Expired</button>
-        <button onclick="setFilterLokasi('Chiller')" data-filter="Chiller" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-borderLight text-slate-600 whitespace-nowrap">Chiller</button>
-        <button onclick="setFilterLokasi('Freezer')" data-filter="Freezer" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-borderLight text-slate-600 whitespace-nowrap">Freezer</button>
+        <button onclick="setFilterLokasi('ALL')" data-filter="ALL" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-plumDark text-white whitespace-nowrap">Semua Stok</button>
+        <button onclick="setFilterLokasi('EXPIRING')" data-filter="EXPIRING" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-roseBorder text-rose-900/70 whitespace-nowrap">Segera Expired</button>
+        <button onclick="setFilterLokasi('Chiller')" data-filter="Chiller" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-roseBorder text-rose-900/70 whitespace-nowrap">Chiller</button>
+        <button onclick="setFilterLokasi('Freezer')" data-filter="Freezer" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-roseBorder text-rose-900/70 whitespace-nowrap">Freezer</button>
       </div>
 
       <!-- FIFO Stock List -->
       <div id="stock-list-container" class="space-y-3"></div>
     </main>
 
-    <!-- TAB 2: PUMPING TIMER & CATAT (FIXED LAYOUT & SPACING) -->
+    <!-- TAB 2: PUMPING TIMER & CATAT -->
     <main id="tab-pumping" class="hidden px-4 pt-4 space-y-4">
       
       <!-- Timer Card -->
-      <div class="card-pro rounded-2xl p-5">
+      <div class="card-girly rounded-2xl p-5 bg-gradient-to-b from-white to-roseSoft/40">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Timer Sesi Pumping</span>
-          <span id="active-side-label" class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-brandBlueLight text-brandBlue">Kiri & Kanan</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-rosePrimary">Timer Sesi Pumping</span>
+          <span id="active-side-label" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-roseSoft text-rosePrimary border border-roseBorder">Kiri & Kanan</span>
         </div>
         
-        <!-- Mode Selector (4-Column Clean Segmented Control) -->
-        <div class="grid grid-cols-4 gap-1 bg-surface p-1 rounded-xl border border-borderLight">
-          <button type="button" onclick="selectPumpSide('Kiri & Kanan')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-white text-navy shadow-xs truncate">Keduanya</button>
-          <button type="button" onclick="selectPumpSide('Kiri')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-slate-500 truncate">Kiri</button>
-          <button type="button" onclick="selectPumpSide('Kanan')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-slate-500 truncate">Kanan</button>
-          <button type="button" onclick="selectPumpSide('Power Pumping')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-slate-500 truncate">Power</button>
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-4 gap-1 bg-roseSoft/70 p-1 rounded-xl border border-roseBorder">
+          <button type="button" onclick="selectPumpSide('Kiri & Kanan')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-white text-plumDark shadow-2xs truncate">Keduanya</button>
+          <button type="button" onclick="selectPumpSide('Kiri')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-rose-900/60 truncate">Kiri</button>
+          <button type="button" onclick="selectPumpSide('Kanan')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-rose-900/60 truncate">Kanan</button>
+          <button type="button" onclick="selectPumpSide('Power Pumping')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-rose-900/60 truncate">Power</button>
         </div>
 
-        <div id="power-pump-guide" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+        <div id="power-pump-guide" class="hidden mt-3 p-3 rounded-xl bg-peachSoft border border-orange-200 text-peachText text-xs leading-relaxed">
           <b>Panduan Power Pumping (60 Menit):</b> Pompa 20 mnt, istirahat 10 mnt, pompa 10 mnt, istirahat 10 mnt, lalu pompa 10 mnt.
         </div>
 
         <!-- Big Timer Display -->
         <div class="my-6 text-center">
-          <div id="timer-display" class="text-5xl font-bold text-navy tabular-nums tracking-tight">00:00</div>
-          <p id="timer-status-text" class="text-xs text-slate-500 mt-1.5">Siap memulai pencatatan waktu</p>
+          <div id="timer-display" class="font-heading text-5xl font-bold text-plumDark tabular-nums tracking-tight">00:00</div>
+          <p id="timer-status-text" class="text-xs text-rose-900/60 mt-1.5">Siap memulai pencatatan waktu</p>
         </div>
 
-        <!-- Timer Controls (Grid 2 Columns for Equal Width & Zero Overlap) -->
+        <!-- Timer Controls -->
         <div class="grid grid-cols-3 gap-2.5">
-          <button id="btn-timer-toggle" type="button" onclick="toggleTimer()" class="col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brandBlue text-white font-semibold text-xs shadow-xs">
+          <button id="btn-timer-toggle" type="button" onclick="toggleTimer()" class="col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="5 3 19 12 5 21 5 3"/>
             </svg>
             <span>Mulai Timer</span>
           </button>
-          <button type="button" onclick="resetTimer()" class="col-span-1 btn-press inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-surface border border-borderLight text-slate-600 font-semibold text-xs">
+          <button type="button" onclick="resetTimer()" class="col-span-1 btn-press inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-white border border-roseBorder text-plumDark font-semibold text-xs">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
               <path d="M3 3v5h5"/>
@@ -279,37 +285,37 @@
       </div>
 
       <!-- Form Simpan Hasil Pumping -->
-      <div class="card-pro rounded-2xl p-5 space-y-4">
-        <div class="border-b border-borderLight pb-2.5">
-          <h3 class="text-sm font-bold text-navy">Simpan Hasil Sesi Pumping</h3>
-          <p class="text-[11px] text-slate-500">Lengkapi volume dan lokasi penyimpanan hasil perah</p>
+      <div class="card-girly rounded-2xl p-5 space-y-4">
+        <div class="border-b border-roseBorder pb-2.5">
+          <h3 class="font-heading text-sm font-bold text-plumDark">Simpan Hasil Sesi Pumping</h3>
+          <p class="text-[11px] text-rose-900/60">Lengkapi volume dan lokasi penyimpanan hasil perah</p>
         </div>
         
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal</label>
-            <input id="pump-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-borderLight text-xs text-navy bg-surface focus:bg-white focus:border-brandBlue focus:outline-none" />
+            <label class="block text-xs font-semibold text-plumDark mb-1.5">Tanggal</label>
+            <input id="pump-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
           <div class="min-w-0">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Jam Mulai</label>
-            <input id="pump-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-borderLight text-xs text-navy bg-surface focus:bg-white focus:border-brandBlue focus:outline-none" />
+            <label class="block text-xs font-semibold text-plumDark mb-1.5">Jam Mulai</label>
+            <input id="pump-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Durasi (Menit)</label>
-            <input id="pump-duration" type="number" value="20" min="1" class="w-full px-3 py-2.5 rounded-xl border border-borderLight text-xs text-navy bg-surface focus:bg-white focus:border-brandBlue focus:outline-none" />
+            <label class="block text-xs font-semibold text-plumDark mb-1.5">Durasi (Menit)</label>
+            <input id="pump-duration" type="number" value="20" min="1" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
           <div class="min-w-0">
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Total Volume (ml)</label>
-            <input id="pump-volume" type="number" placeholder="120" min="0" class="w-full px-3 py-2.5 rounded-xl border border-blue-200 text-xs font-bold text-navy bg-brandBlueLight/40 focus:bg-white focus:border-brandBlue focus:outline-none" />
+            <label class="block text-xs font-semibold text-plumDark mb-1.5">Total Volume (ml)</label>
+            <input id="pump-volume" type="number" placeholder="120" min="0" class="w-full px-3 py-2.5 rounded-xl border border-rosePrimary/50 text-xs font-bold text-plumDark bg-roseSoft/70 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lokasi Penyimpanan</label>
-          <select id="pump-location" class="w-full px-3 py-2.5 rounded-xl border border-borderLight text-xs text-navy bg-surface focus:bg-white focus:border-brandBlue focus:outline-none">
+          <label class="block text-xs font-semibold text-plumDark mb-1.5">Lokasi Penyimpanan</label>
+          <select id="pump-location" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none">
             <option value="Chiller">Chiller / Kulkas Bawah</option>
             <option value="Freezer 1P">Freezer Kulkas 1 Pintu</option>
             <option value="Freezer 2P">Freezer Kulkas 2 Pintu</option>
@@ -318,11 +324,11 @@
         </div>
 
         <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
-          <input id="pump-auto-stock" type="checkbox" checked class="w-4 h-4 accent-brandBlue rounded" />
-          <span class="text-xs font-medium text-slate-700">Otomatis tambahkan ke Inventaris Stok ASI (FIFO)</span>
+          <input id="pump-auto-stock" type="checkbox" checked class="w-4 h-4 accent-rosePrimary rounded" />
+          <span class="text-xs font-medium text-plumDark">Otomatis tambahkan ke Inventaris Stok ASI (FIFO)</span>
         </label>
 
-        <button type="button" onclick="savePumpingSession()" class="btn-press w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-brandGreen text-white font-semibold text-xs shadow-xs hover:bg-emerald-700 transition">
+        <button type="button" onclick="savePumpingSession()" class="btn-press w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-sageGreen text-white font-semibold text-xs shadow-xs hover:bg-emerald-700 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
             <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
@@ -333,48 +339,48 @@
 
       <!-- Riwayat Pumping Terakhir -->
       <div class="space-y-2.5">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Riwayat Sesi Terakhir</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-rosePrimary px-1">Riwayat Sesi Terakhir</h3>
         <div id="pumping-history-list" class="space-y-2"></div>
       </div>
     </main>
 
     <!-- TAB 3: KALENDER & ANALITIK -->
     <main id="tab-analytics" class="hidden px-4 pt-4 space-y-4">
-      <div class="card-pro rounded-2xl p-4">
+      <div class="card-girly rounded-2xl p-4">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-bold text-navy">Produksi ASI 7 Hari Terakhir</h3>
-            <p class="text-[11px] text-slate-500">Total volume perah harian (ml)</p>
+            <h3 class="font-heading text-sm font-bold text-plumDark">Produksi ASI 7 Hari Terakhir</h3>
+            <p class="text-[11px] text-rose-900/60">Total volume perah harian (ml)</p>
           </div>
-          <span id="avg-daily-ml" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brandGreenLight text-brandGreen">Rata-rata: 0 ml</span>
+          <span id="avg-daily-ml" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sageSoft text-sageGreen">Rata-rata: 0 ml</span>
         </div>
         <div class="h-48">
           <canvas id="productionChart"></canvas>
         </div>
       </div>
 
-      <div class="card-pro rounded-2xl p-4">
+      <div class="card-girly rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <button onclick="changeCalMonth(-1)" class="p-2 rounded-lg bg-surface border border-borderLight text-navy hover:bg-slate-100">
+          <button onclick="changeCalMonth(-1)" class="p-2 rounded-xl bg-roseSoft border border-roseBorder text-plumDark hover:bg-pink-100">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <h3 id="cal-month-title" class="text-sm font-bold text-navy">November 2026</h3>
-          <button onclick="changeCalMonth(1)" class="p-2 rounded-lg bg-surface border border-borderLight text-navy hover:bg-slate-100">
+          <h3 id="cal-month-title" class="font-heading text-sm font-bold text-plumDark">November 2026</h3>
+          <button onclick="changeCalMonth(1)" class="p-2 rounded-xl bg-roseSoft border border-roseBorder text-plumDark hover:bg-pink-100">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
 
-        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 mb-2">
+        <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-rose-900/50 mb-2">
           <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
         </div>
         <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center"></div>
 
-        <div class="flex items-center justify-center gap-5 mt-4 pt-3 border-t border-borderLight text-[11px] text-slate-500">
-          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brandGreen inline-block"></span> Sesi Pumping</span>
-          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> Batas Expired</span>
+        <div class="flex items-center justify-center gap-5 mt-4 pt-3 border-t border-roseBorder text-[11px] text-rose-900/70">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sageGreen inline-block"></span> Sesi Pumping</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rosePrimary inline-block"></span> Batas Expired</span>
         </div>
 
-        <div id="calendar-day-detail" class="mt-3 p-3 rounded-xl bg-surface border border-borderLight text-xs text-slate-700 hidden"></div>
+        <div id="calendar-day-detail" class="mt-3 p-3 rounded-xl bg-roseSoft/50 border border-roseBorder text-xs text-plumDark hidden"></div>
       </div>
     </main>
 
@@ -382,18 +388,18 @@
     <main id="tab-settings" class="hidden px-4 pt-4 space-y-4">
       
       <!-- Status Notifikasi HP -->
-      <div class="card-pro rounded-2xl p-4 space-y-3">
+      <div class="card-girly rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-navy">Notifikasi Push Perangkat</h3>
-            <p id="notif-status-desc" class="text-xs text-slate-500 mt-0.5">Mengecek status izin notifikasi...</p>
+            <h3 class="font-heading text-sm font-bold text-plumDark">Notifikasi Push Perangkat</h3>
+            <p id="notif-status-desc" class="text-xs text-rose-900/60 mt-0.5">Mengecek status izin notifikasi...</p>
           </div>
-          <button onclick="requestNotificationPermission()" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-brandBlue text-white text-xs font-semibold">
+          <button onclick="requestNotificationPermission()" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-rosePrimary text-white text-xs font-semibold">
             Aktifkan
           </button>
         </div>
-        <button onclick="sendTestNotification()" class="btn-press w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-surface text-navy font-semibold text-xs border border-borderLight hover:bg-slate-100">
-          <svg class="w-3.5 h-3.5 text-brandBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button onclick="sendTestNotification()" class="btn-press w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-roseSoft text-plumDark font-semibold text-xs border border-roseBorder hover:bg-pink-100/70">
+          <svg class="w-3.5 h-3.5 text-rosePrimary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
@@ -402,78 +408,78 @@
       </div>
 
       <!-- Pengaturan Masa Simpan & Jadwal Pumping -->
-      <div class="card-pro rounded-2xl p-4 space-y-3.5">
-        <h3 class="text-sm font-bold text-navy">Parameter Masa Simpan & Jadwal</h3>
+      <div class="card-girly rounded-2xl p-4 space-y-3.5">
+        <h3 class="font-heading text-sm font-bold text-plumDark">Parameter Masa Simpan & Jadwal</h3>
         
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Chiller (Hari)</label>
-            <input id="set-chiller" type="number" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">Chiller (Hari)</label>
+            <input id="set-chiller" type="number" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Freezer 1 Pintu (Hari)</label>
-            <input id="set-f1p" type="number" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">Freezer 1 Pintu (Hari)</label>
+            <input id="set-f1p" type="number" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Freezer 2 Pintu (Hari)</label>
-            <input id="set-f2p" type="number" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">Freezer 2 Pintu (Hari)</label>
+            <input id="set-f2p" type="number" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Deep Freezer (Hari)</label>
-            <input id="set-deep" type="number" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">Deep Freezer (Hari)</label>
+            <input id="set-deep" type="number" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 text-xs pt-1">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Interval Pumping (Jam)</label>
-            <input id="set-interval" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">Interval Pumping (Jam)</label>
+            <input id="set-interval" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">PIN Akses Pengguna</label>
-            <input id="set-user-pin" type="text" maxlength="6" class="w-full px-3 py-2 rounded-xl border border-borderLight bg-surface" />
+            <label class="block font-semibold text-plumDark mb-1">PIN Akses Pengguna</label>
+            <input id="set-user-pin" type="text" maxlength="6" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
           </div>
         </div>
 
-        <button onclick="saveAppSettings()" class="btn-press w-full py-3 rounded-xl bg-navy text-white text-xs font-semibold">
+        <button onclick="saveAppSettings()" class="btn-press w-full py-3 rounded-xl bg-plumDark text-white text-xs font-semibold">
           Simpan Perubahan
         </button>
       </div>
 
       <!-- MENU KHUSUS ADMIN: CLONE & DEPLOY WIZARD -->
-      <div id="admin-clone-panel" class="hidden card-pro rounded-2xl p-4 border-slate-300 bg-slate-50/70 space-y-3">
+      <div id="admin-clone-panel" class="hidden card-girly rounded-2xl p-4 border-rosePrimary/30 bg-lavenderSoft/50 space-y-3">
         <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-navy text-white text-[10px] font-bold tracking-wider">ADMIN</span>
-          <h3 class="text-sm font-bold text-navy">Clone Konfigurasi Klien Baru</h3>
+          <span class="px-2 py-0.5 rounded-full bg-plumDark text-white text-[10px] font-bold tracking-wider">ADMIN</span>
+          <h3 class="font-heading text-sm font-bold text-plumDark">Clone Konfigurasi Klien Baru</h3>
         </div>
-        <p class="text-xs text-slate-600 leading-relaxed">Hasilkan file <code>config.js</code> baru untuk deployment klien berikutnya.</p>
+        <p class="text-xs text-rose-950/70 leading-relaxed">Hasilkan file <code>config.js</code> baru untuk deployment klien berikutnya.</p>
 
         <div class="space-y-2.5 text-xs">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nama Aplikasi Klien</label>
-            <input id="clone-app-name" type="text" placeholder="Contoh: ASI-Ku Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            <label class="block font-semibold text-plumDark mb-1">Nama Aplikasi Klien</label>
+            <input id="clone-app-name" type="text" placeholder="Contoh: ASI-Ku Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Nama Bunda</label>
-              <input id="clone-mom-name" type="text" placeholder="Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <label class="block font-semibold text-plumDark mb-1">Nama Bunda</label>
+              <input id="clone-mom-name" type="text" placeholder="Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Nama Bayi</label>
-              <input id="clone-baby-name" type="text" placeholder="Baby Kenzo" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <label class="block font-semibold text-plumDark mb-1">Nama Bayi</label>
+              <input id="clone-baby-name" type="text" placeholder="Baby Kenzo" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">URL Web App Google Apps Script Klien</label>
-            <input id="clone-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            <label class="block font-semibold text-plumDark mb-1">URL Web App Google Apps Script Klien</label>
+            <input id="clone-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="generateClientConfig('copy')" class="btn-press py-2.5 px-3 rounded-xl bg-navy text-white text-xs font-semibold">
+          <button onclick="generateClientConfig('copy')" class="btn-press py-2.5 px-3 rounded-xl bg-plumDark text-white text-xs font-semibold">
             Salin config.js
           </button>
-          <button onclick="generateClientConfig('download')" class="btn-press py-2.5 px-3 rounded-xl bg-brandGreen text-white text-xs font-semibold">
+          <button onclick="generateClientConfig('download')" class="btn-press py-2.5 px-3 rounded-xl bg-sageGreen text-white text-xs font-semibold">
             Unduh config.js
           </button>
         </div>
@@ -485,9 +491,9 @@
     </main>
 
     <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderLight px-2 pt-2 nav-safe">
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-roseBorder px-2 pt-2 nav-safe">
       <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
-        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-brandBlue bg-brandBlueLight">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-rosePrimary bg-roseSoft">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
             <polyline points="9 22 9 12 15 12 15 22"/>
@@ -495,7 +501,7 @@
           <span class="text-[10px] font-semibold mt-1">Stok ASI</span>
         </button>
 
-        <button onclick="switchTab('pumping')" data-nav="pumping" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400">
+        <button onclick="switchTab('pumping')" data-nav="pumping" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-rose-900/40">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="13" r="8"/>
             <path d="M12 9v4l2.5 2.5M9 2h6"/>
@@ -503,7 +509,7 @@
           <span class="text-[10px] font-semibold mt-1">Pumping</span>
         </button>
 
-        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400">
+        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-rose-900/40">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="18" rx="2"/>
             <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
@@ -511,7 +517,7 @@
           <span class="text-[10px] font-semibold mt-1">Kalender</span>
         </button>
 
-        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400">
+        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-rose-900/40">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -523,34 +529,34 @@
   </div>
 
   <!-- MODAL: TAMBAH STOK ASI MANUAL -->
-  <div id="modal-add-stock" class="fixed inset-0 bg-navy/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-xl border border-borderLight">
-      <div class="flex items-center justify-between border-b border-borderLight pb-3">
-        <h3 class="text-sm font-bold text-navy">Catat Kantong ASI Baru</h3>
-        <button onclick="closeAddStockModal()" class="p-1.5 rounded-lg bg-surface text-slate-500 hover:text-navy">
+  <div id="modal-add-stock" class="fixed inset-0 bg-plumDark/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl border border-roseBorder">
+      <div class="flex items-center justify-between border-b border-roseBorder pb-3">
+        <h3 class="font-heading text-sm font-bold text-plumDark">Catat Kantong ASI Baru</h3>
+        <button onclick="closeAddStockModal()" class="p-1.5 rounded-xl bg-roseSoft text-plumDark hover:bg-pink-100">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div class="min-w-0">
-          <label class="block font-semibold text-slate-600 mb-1.5">Tanggal Perah</label>
-          <input id="add-tgl" type="date" class="w-full px-3 py-2.5 rounded-xl border border-borderLight bg-surface" />
+          <label class="block font-semibold text-plumDark mb-1.5">Tanggal Perah</label>
+          <input id="add-tgl" type="date" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
         </div>
         <div class="min-w-0">
-          <label class="block font-semibold text-slate-600 mb-1.5">Jam Perah</label>
-          <input id="add-jam" type="time" class="w-full px-3 py-2.5 rounded-xl border border-borderLight bg-surface" />
+          <label class="block font-semibold text-plumDark mb-1.5">Jam Perah</label>
+          <input id="add-jam" type="time" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div class="min-w-0">
-          <label class="block font-semibold text-slate-600 mb-1.5">Volume (ml)</label>
-          <input id="add-vol" type="number" placeholder="120" class="w-full px-3 py-2.5 rounded-xl border border-blue-200 bg-brandBlueLight/40 font-bold text-navy" />
+          <label class="block font-semibold text-plumDark mb-1.5">Volume (ml)</label>
+          <input id="add-vol" type="number" placeholder="120" class="w-full px-3 py-2.5 rounded-xl border border-rosePrimary/50 bg-roseSoft/70 font-bold text-plumDark" />
         </div>
         <div class="min-w-0">
-          <label class="block font-semibold text-slate-600 mb-1.5">Lokasi Simpan</label>
-          <select id="add-loc" class="w-full px-3 py-2.5 rounded-xl border border-borderLight bg-surface">
+          <label class="block font-semibold text-plumDark mb-1.5">Lokasi Simpan</label>
+          <select id="add-loc" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40">
             <option value="Chiller">Chiller</option>
             <option value="Freezer 1P">Freezer 1 Pintu</option>
             <option value="Freezer 2P">Freezer 2 Pintu</option>
@@ -560,11 +566,11 @@
       </div>
 
       <div class="text-xs">
-        <label class="block font-semibold text-slate-600 mb-1.5">Catatan (Opsional)</label>
-        <input id="add-note" type="text" placeholder="Contoh: Sesi pagi" class="w-full px-3 py-2.5 rounded-xl border border-borderLight bg-surface" />
+        <label class="block font-semibold text-plumDark mb-1.5">Catatan (Opsional)</label>
+        <input id="add-note" type="text" placeholder="Contoh: Sesi pagi" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
       </div>
 
-      <button onclick="submitNewStock()" class="btn-press w-full py-3 rounded-xl bg-brandBlue text-white font-semibold text-xs shadow-xs">
+      <button onclick="submitNewStock()" class="btn-press w-full py-3 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs">
         Simpan ke Inventaris Stok
       </button>
     </div>
