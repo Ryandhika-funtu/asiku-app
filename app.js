@@ -1,5 +1,5 @@
 /**
- * ASI-Ku Frontend Application Logic (Clean & Professional UI)
+ * ASI-Ku Frontend Application Logic (Professional Girly Baby Theme)
  */
 
 let state = {
@@ -198,9 +198,9 @@ function setFilterLokasi(filter) {
   state.filterLokasi = filter;
   document.querySelectorAll('.filter-chip').forEach(btn => {
     if (btn.dataset.filter === filter) {
-      btn.className = 'filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-navy text-white whitespace-nowrap';
+      btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-plumDark text-white whitespace-nowrap';
     } else {
-      btn.className = 'filter-chip px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-borderLight text-slate-600 whitespace-nowrap';
+      btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-roseBorder text-rose-900/70 whitespace-nowrap';
     }
   });
   renderStockList();
@@ -220,23 +220,23 @@ function renderStockList() {
 
   if (list.length === 0) {
     container.innerHTML = `
-      <div class="card-pro rounded-2xl p-8 text-center">
-        <div class="w-10 h-10 mx-auto mb-2.5 rounded-xl bg-surface border border-borderLight flex items-center justify-center text-slate-400">
+      <div class="card-girly rounded-2xl p-8 text-center">
+        <div class="w-11 h-11 mx-auto mb-2.5 rounded-2xl bg-roseSoft border border-roseBorder flex items-center justify-center text-rosePrimary">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="12" x2="15" y2="12"/>
+            <path d="M10 2h4v2.5h-4z"/><rect x="7" y="7" width="10" height="14" rx="3.5"/><path d="M7 13.5h10"/>
           </svg>
         </div>
-        <p class="text-sm font-bold text-navy">Tidak ada stok ASI pada filter ini</p>
-        <p class="text-xs text-slate-400 mt-1">Gunakan tombol Tambah Stok untuk mencatat hasil perah baru</p>
+        <p class="font-heading text-sm font-bold text-plumDark">Belum ada stok ASI pada filter ini</p>
+        <p class="text-xs text-rose-900/55 mt-1">Gunakan tombol Tambah Stok untuk mencatat hasil perah baru</p>
       </div>`;
     return;
   }
 
   container.innerHTML = list.map((item, idx) => {
     const diff = getDaysUntilExpiry(item.tanggal_expired);
-    let badgeClass = 'bg-brandGreenLight text-brandGreen border border-emerald-200';
+    let badgeClass = 'bg-sageSoft text-sageGreen border border-emerald-200';
     let badgeText = `Aman (${diff} hari lagi)`;
-    let borderClass = 'border-borderLight';
+    let borderClass = 'border-roseBorder';
 
     if (diff < 0) {
       badgeClass = 'bg-rose-50 text-rose-700 border border-rose-200';
@@ -251,38 +251,38 @@ function renderStockList() {
       badgeText = 'Expired Besok (H-1)';
       borderClass = 'border-amber-300';
     } else if (diff <= 3) {
-      badgeClass = 'bg-amber-50 text-amber-800 border border-amber-200';
+      badgeClass = 'bg-peachSoft text-peachText border border-orange-200';
       badgeText = `Segera Gunakan (${diff} hari lagi)`;
     }
 
     const fifoTag = idx === 0
-      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-navy text-white tracking-wide">PRIORITAS FIFO</span>`
+      ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rosePrimary text-white tracking-wide">PRIORITAS FIFO</span>`
       : '';
 
     const moveToFreezerBtn = item.lokasi === 'Chiller'
-      ? `<button onclick="moveToFreezer('${item.id}')" class="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brandBlueLight text-brandBlue border border-blue-200 text-[11px] font-semibold">
+      ? `<button onclick="moveToFreezer('${item.id}')" class="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-lavenderSoft text-lavenderText border border-purple-200 text-[11px] font-semibold">
            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/></svg>
            Pindah Freezer
          </button>`
       : '';
 
     return `
-      <div class="card-pro rounded-2xl p-4 ${borderClass}">
+      <div class="card-girly rounded-2xl p-4 ${borderClass}">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
               ${fifoTag}
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
+              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}">${badgeText}</span>
             </div>
-            <h4 class="text-base font-bold text-navy">${item.volume_ml} ml <span class="text-xs font-medium text-slate-500">• ${item.lokasi}</span></h4>
-            <p class="text-xs text-slate-500 mt-1">Perah: <b class="text-slate-700">${formatDisplayDate(item.tanggal_perah)}</b> (${item.jam_perah}) • Exp: <b class="text-slate-700">${formatDisplayDate(item.tanggal_expired)}</b></p>
-            ${item.catatan ? `<p class="text-[11px] text-slate-400 mt-1 truncate">${item.catatan}</p>` : ''}
+            <h4 class="font-heading text-base font-bold text-plumDark">${item.volume_ml} ml <span class="text-xs font-sans font-medium text-rose-900/60">• ${item.lokasi}</span></h4>
+            <p class="text-xs text-rose-950/70 mt-1">Perah: <b class="text-plumDark">${formatDisplayDate(item.tanggal_perah)}</b> (${item.jam_perah}) • Exp: <b class="text-plumDark">${formatDisplayDate(item.tanggal_expired)}</b></p>
+            ${item.catatan ? `<p class="text-[11px] text-rose-900/50 mt-1 truncate">${item.catatan}</p>` : ''}
           </div>
         </div>
-        <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-borderLight">
+        <div class="flex items-center justify-end gap-2 mt-3 pt-3 border-t border-roseBorder/70">
           ${moveToFreezerBtn}
-          <button onclick="markStockUsed('${item.id}', 'Dibuang')" class="btn-press px-2.5 py-1.5 rounded-lg bg-surface border border-borderLight text-slate-500 text-[11px] font-semibold hover:text-rose-600">Buang</button>
-          <button onclick="markStockUsed('${item.id}', 'Terpakai')" class="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brandGreen text-white text-[11px] font-semibold hover:bg-emerald-700">
+          <button onclick="markStockUsed('${item.id}', 'Dibuang')" class="btn-press px-2.5 py-1.5 rounded-xl bg-roseSoft/70 border border-roseBorder text-rose-900/60 text-[11px] font-semibold hover:text-rose-700">Buang</button>
+          <button onclick="markStockUsed('${item.id}', 'Terpakai')" class="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sageGreen text-white text-[11px] font-semibold hover:bg-emerald-700">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
             Diminumkan
           </button>
@@ -372,9 +372,9 @@ function selectPumpSide(side) {
                     (side === 'Power Pumping' && btnText === 'Power') ||
                     (btnText === side);
     if (isMatch) {
-      btn.className = 'pump-side-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-white text-navy shadow-xs truncate';
+      btn.className = 'pump-side-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-white text-plumDark shadow-2xs truncate';
     } else {
-      btn.className = 'pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-slate-500 truncate';
+      btn.className = 'pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-rose-900/60 truncate';
     }
   });
 
@@ -390,7 +390,7 @@ function toggleTimer() {
   if (state.timerInterval) {
     clearInterval(state.timerInterval);
     state.timerInterval = null;
-    btn.className = 'col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brandBlue text-white font-semibold text-xs shadow-xs';
+    btn.className = 'col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs';
     btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Lanjutkan Timer</span>`;
     statusText.textContent = 'Timer dijeda';
     const mins = Math.max(1, Math.round(state.timerSeconds / 60));
@@ -416,7 +416,7 @@ function resetTimer() {
   state.timerSeconds = 0;
   document.getElementById('timer-display').textContent = '00:00';
   const btn = document.getElementById('btn-timer-toggle');
-  btn.className = 'col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brandBlue text-white font-semibold text-xs shadow-xs';
+  btn.className = 'col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs';
   btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Mulai Timer</span>`;
   document.getElementById('timer-status-text').textContent = 'Siap memulai pencatatan waktu';
 }
@@ -452,16 +452,16 @@ async function savePumpingSession() {
 function renderPumpingHistory() {
   const container = document.getElementById('pumping-history-list');
   if (state.pumping.length === 0) {
-    container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-xl border border-borderLight">Belum ada riwayat sesi pumping.</p>`;
+    container.innerHTML = `<p class="text-xs text-rose-900/50 text-center py-4 bg-white rounded-2xl border border-roseBorder">Belum ada riwayat sesi pumping.</p>`;
     return;
   }
   container.innerHTML = state.pumping.slice(0, 10).map(p => `
-    <div class="card-pro rounded-xl p-3.5 flex items-center justify-between gap-2 text-xs">
+    <div class="card-girly rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
       <div class="min-w-0">
-        <p class="font-bold text-navy">${formatDisplayDate(p.tanggal)} • ${p.jam_mulai}</p>
-        <p class="text-slate-500 mt-0.5 truncate">${p.sisi} (${p.durasi_menit} mnt) • Simpan: ${p.lokasi_simpan}</p>
+        <p class="font-bold text-plumDark">${formatDisplayDate(p.tanggal)} • ${p.jam_mulai}</p>
+        <p class="text-rose-900/60 mt-0.5 truncate">${p.sisi} (${p.durasi_menit} mnt) • Simpan: ${p.lokasi_simpan}</p>
       </div>
-      <span class="shrink-0 text-xs font-bold text-brandBlue bg-brandBlueLight px-2.5 py-1 rounded-lg">${p.total_ml} ml</span>
+      <span class="shrink-0 text-xs font-bold text-rosePrimary bg-roseSoft border border-roseBorder px-3 py-1 rounded-full">${p.total_ml} ml</span>
     </div>
   `).join('');
 }
@@ -482,12 +482,12 @@ function updateNextPumpingCountdown() {
 
   if (diffMins <= 0) {
     elCount.textContent = `Waktunya Pumping (Pukul ${jamTarget})`;
-    elCount.classList.add('text-rose-600');
+    elCount.classList.add('text-rosePrimary');
   } else {
     const h = Math.floor(diffMins / 60);
     const m = diffMins % 60;
     elCount.textContent = `Pukul ${jamTarget} (${h > 0 ? h + ' jam ' : ''}${m} mnt lagi)`;
-    elCount.classList.remove('text-rose-600');
+    elCount.classList.remove('text-rosePrimary');
   }
 }
 
@@ -526,8 +526,8 @@ function renderAnalyticsChart() {
       datasets: [{
         label: 'Volume (ml)',
         data: totals,
-        backgroundColor: '#1D63DC',
-        borderRadius: 6
+        backgroundColor: '#E15B88',
+        borderRadius: 8
       }]
     },
     options: {
@@ -535,7 +535,7 @@ function renderAnalyticsChart() {
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        y: { beginAtZero: true, grid: { color: '#E2E8F0' } },
+        y: { beginAtZero: true, grid: { color: '#F6D5E1' } },
         x: { grid: { display: false } }
       }
     }
@@ -568,11 +568,11 @@ function renderCalendar() {
     const hasExp = state.stok.some(s => s.status === 'Tersedia' && s.tanggal_expired === iso);
 
     cells += `
-      <button onclick="showCalDayDetail('${iso}')" class="p-2 rounded-lg border border-slate-100 hover:bg-brandBlueLight/50 flex flex-col items-center">
-        <span class="text-xs font-semibold text-navy">${d}</span>
+      <button onclick="showCalDayDetail('${iso}')" class="p-2 rounded-xl border border-roseBorder/60 hover:bg-roseSoft flex flex-col items-center">
+        <span class="text-xs font-semibold text-plumDark">${d}</span>
         <div class="flex gap-1 mt-1 h-1.5">
-          ${hasPump ? '<span class="w-1.5 h-1.5 rounded-full bg-brandGreen"></span>' : ''}
-          ${hasExp ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
+          ${hasPump ? '<span class="w-1.5 h-1.5 rounded-full bg-sageGreen"></span>' : ''}
+          ${hasExp ? '<span class="w-1.5 h-1.5 rounded-full bg-rosePrimary"></span>' : ''}
         </div>
       </button>`;
   }
@@ -587,9 +587,9 @@ function showCalDayDetail(isoDate) {
   const totalPumpMl = pumps.reduce((a, b) => a + b.total_ml, 0);
   detailBox.classList.remove('hidden');
   detailBox.innerHTML = `
-    <p class="font-bold text-navy mb-1">Ringkasan Tanggal ${formatDisplayDate(isoDate)}</p>
-    <p class="text-slate-600">• Sesi Pumping: <b class="text-navy">${pumps.length} sesi</b> (Total ${totalPumpMl} ml)</p>
-    <p class="text-slate-600">• Batas Expired Stok: <b class="text-navy">${exps.length} kantong</b></p>
+    <p class="font-bold text-plumDark mb-1">Ringkasan Tanggal ${formatDisplayDate(isoDate)}</p>
+    <p class="text-rose-950/75">• Sesi Pumping: <b class="text-plumDark">${pumps.length} sesi</b> (Total ${totalPumpMl} ml)</p>
+    <p class="text-rose-950/75">• Batas Expired Stok: <b class="text-plumDark">${exps.length} kantong</b></p>
   `;
 }
 
@@ -619,7 +619,7 @@ function updateNotifStatusBadge() {
     return;
   }
   if (Notification.permission === 'granted') {
-    dot.classList.replace('bg-red-500', 'bg-brandGreen');
+    dot.classList.replace('bg-rose-600', 'bg-sageGreen');
     desc.textContent = 'Aktif. Pengingat stok expired dan jadwal pumping terhubung.';
   } else {
     desc.textContent = 'Belum aktif. Tekan tombol Aktifkan untuk mengizinkan notifikasi.';
@@ -735,10 +735,10 @@ function generateClientConfig(mode) {
     firebaseConfig: APP_CONFIG.firebaseConfig,
     vapidKey: APP_CONFIG.vapidKey,
     theme: {
-      primary: "#002240",
-      secondary: "#10895A",
-      accent: "#1D63DC",
-      bgMain: "#F8FAFC"
+      primary: "#E15B88",
+      secondary: "#2D8A68",
+      accent: "#7C3AED",
+      bgMain: "#FFF9FB"
     }
   };
 
@@ -768,9 +768,9 @@ function switchTab(tabName) {
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
     if (btn.dataset.nav === tabName) {
-      btn.className = 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-brandBlue bg-brandBlueLight';
+      btn.className = 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-rosePrimary bg-roseSoft';
     } else {
-      btn.className = 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-slate-400';
+      btn.className = 'nav-btn flex flex-col items-center py-1.5 rounded-xl text-rose-900/40';
     }
   });
 
@@ -795,8 +795,8 @@ function showLoading(show, text = 'Memuat...') {
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
-  const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-navy text-white';
-  toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between transition-all duration-300`;
+  const bg = type === 'error' ? 'bg-rose-700 text-white' : 'bg-plumDark text-white';
+  toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center justify-between transition-all duration-300`;
   toast.innerHTML = `<span>${message}</span>`;
   container.appendChild(toast);
   setTimeout(() => {
