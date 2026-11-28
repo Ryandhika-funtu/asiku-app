@@ -51,12 +51,17 @@
       border: 1px solid #F6D5E1;
       box-shadow: 0 2px 6px rgba(225, 91, 136, 0.05), 0 8px 20px rgba(59, 24, 41, 0.02);
     }
+    /* Fix ketat iOS Safari native date/time width overflow */
     input[type="date"],
     input[type="time"],
     select {
+      display: block;
+      width: 100%;
       min-width: 0;
       max-width: 100%;
       box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
     }
     .btn-press:active {
       transform: scale(0.98);
@@ -291,12 +296,12 @@
           <p class="text-[11px] text-rose-900/60">Lengkapi volume dan lokasi penyimpanan hasil perah</p>
         </div>
         
-        <div class="grid grid-cols-2 gap-3">
-          <div class="min-w-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="w-full overflow-hidden">
             <label class="block text-xs font-semibold text-plumDark mb-1.5">Tanggal</label>
             <input id="pump-date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
-          <div class="min-w-0">
+          <div class="w-full overflow-hidden">
             <label class="block text-xs font-semibold text-plumDark mb-1.5">Jam Mulai</label>
             <input id="pump-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder text-xs text-plumDark bg-roseSoft/40 focus:bg-white focus:border-rosePrimary focus:outline-none" />
           </div>
@@ -538,12 +543,12 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 text-xs">
-        <div class="min-w-0">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="w-full overflow-hidden">
           <label class="block font-semibold text-plumDark mb-1.5">Tanggal Perah</label>
           <input id="add-tgl" type="date" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
         </div>
-        <div class="min-w-0">
+        <div class="w-full overflow-hidden">
           <label class="block font-semibold text-plumDark mb-1.5">Jam Perah</label>
           <input id="add-jam" type="time" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
         </div>
