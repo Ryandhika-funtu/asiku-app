@@ -101,22 +101,48 @@ function playNotificationChime() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const notes = [587.33, 880.00, 1174.66]; // D5 - A5 - D6 lembut
+    if (ctx.state === 'suspended') ctx.resume();
 
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+    // Melodi Music Box Lullaby (C6 - E6 - G6 - C7 lembut)
+    const melody = [
+      { freq: 1046.50, time: 0.00, dur: 0.55 }, // C6
+      { freq: 1318.51, time: 0.22, dur: 0.55 }, // E6
+      { freq: 1567.98, time: 0.44, dur: 0.65 }, // G6
+      { freq: 2093.00, time: 0.68, dur: 0.95 }  // C7 (resonansi kotak musik)
+    ];
 
-      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.45);
+    melody.forEach((n) => {
+      const start = ctx.currentTime + n.time;
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.14);
-      osc.stop(ctx.currentTime + idx * 0.14 + 0.46);
+      // Nada utama (Music box bell)
+      const oscMain = ctx.createOscillator();
+      const gainMain = ctx.createGain();
+      oscMain.type = 'sine';
+      oscMain.frequency.setValueAtTime(n.freq, start);
+
+      gainMain.gain.setValueAtTime(0.0001, start);
+      gainMain.gain.linearRampToValueAtTime(0.16, start + 0.02);
+      gainMain.gain.exponentialRampToValueAtTime(0.0001, start + n.dur);
+
+      // Harmonik lembut (sentuhan glockenspiel)
+      const oscHarm = ctx.createOscillator();
+      const gainHarm = ctx.createGain();
+      oscHarm.type = 'triangle';
+      oscHarm.frequency.setValueAtTime(n.freq * 2, start);
+
+      gainHarm.gain.setValueAtTime(0.0001, start);
+      gainHarm.gain.linearRampToValueAtTime(0.03, start + 0.015);
+      gainHarm.gain.exponentialRampToValueAtTime(0.0001, start + n.dur * 0.5);
+
+      oscMain.connect(gainMain);
+      gainMain.connect(ctx.destination);
+      oscHarm.connect(gainHarm);
+      gainHarm.connect(ctx.destination);
+
+      oscMain.start(start);
+      oscMain.stop(start + n.dur + 0.05);
+      oscHarm.start(start);
+      oscHarm.stop(start + n.dur * 0.5 + 0.05);
     });
   } catch (e) {
     console.warn('Audio chime skipped:', e);
