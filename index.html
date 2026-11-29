@@ -51,7 +51,6 @@
       border: 1px solid #F6D5E1;
       box-shadow: 0 2px 6px rgba(225, 91, 136, 0.05), 0 8px 20px rgba(59, 24, 41, 0.02);
     }
-    /* Fix ketat iOS Safari native date/time width overflow */
     input[type="date"],
     input[type="time"],
     select {
@@ -95,7 +94,6 @@
   <section id="pin-screen" class="min-h-screen flex flex-col items-center justify-center px-5 py-10 bg-blushBg">
     <div class="w-full max-w-sm card-girly rounded-3xl p-7 text-center">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-rosePrimary to-pink-400 text-white flex items-center justify-center mb-4 shadow-md shadow-rosePrimary/25">
-        <!-- Custom Editorial Baby Bottle SVG -->
         <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
           <path d="M10 2h4v2.5h-4z" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M8.5 4.5h7v2.5h-7z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -104,7 +102,7 @@
         </svg>
       </div>
       <h1 id="login-app-title" class="font-heading text-xl font-bold text-plumDark tracking-tight">ASI-Ku</h1>
-      <p id="login-subtitle" class="text-xs text-rose-900/60 mt-1">Masukkan PIN untuk membuka catatan stok ASI</p>
+      <p id="login-subtitle" class="text-xs text-rose-900/60 mt-1">Masukkan PIN keluarga untuk membuka catatan ASI</p>
 
       <div class="my-6">
         <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
@@ -126,7 +124,6 @@
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-rosePrimary to-pink-400 text-white flex items-center justify-center shadow-xs">
-            <!-- Custom Milk Drop & Heart Emblem -->
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
               <path d="M12 15.5c-1.4-1.1-2.5-2.1-2.5-3.3a1.5 1.5 0 0 1 2.5-1.1 1.5 1.5 0 0 1 2.5 1.1c0 1.2-1.1 2.2-2.5 3.3z" fill="currentColor" stroke="none"/>
@@ -137,20 +134,20 @@
               <h1 id="header-app-name" class="font-heading text-base font-bold text-plumDark truncate">ASI-Ku</h1>
               <span id="role-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-plumDark text-white tracking-wider">ADMIN</span>
             </div>
-            <p id="header-greeting" class="text-xs text-rose-900/60 truncate">Bunda Ratna</p>
+            <p id="header-greeting" class="text-xs text-rose-900/65 truncate">Bunda Ratna • Si Kecil</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-notif-bell" onclick="requestNotificationPermission()" title="Status Notifikasi"
-            class="btn-press relative p-2.5 rounded-xl bg-roseSoft text-rosePrimary border border-roseBorder hover:bg-pink-100/70">
+            class="btn-press relative p-2.5 rounded-xl bg-roseSoft text-rosePrimary border border-roseBorder hover:bg-pink-100/70 disabled:opacity-50">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
             <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white"></span>
           </button>
-          <button onclick="refreshDashboard()" title="Segarkan Data"
+          <button onclick="refreshDashboard(false)" title="Segarkan Data"
             class="btn-press p-2.5 rounded-xl bg-roseSoft text-plumDark border border-roseBorder hover:bg-pink-100/70">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M23 4v6h-6M1 20v-6h6"/>
@@ -253,7 +250,6 @@
           <span id="active-side-label" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-roseSoft text-rosePrimary border border-roseBorder">Kiri & Kanan</span>
         </div>
         
-        <!-- Mode Selector -->
         <div class="grid grid-cols-4 gap-1 bg-roseSoft/70 p-1 rounded-xl border border-roseBorder">
           <button type="button" onclick="selectPumpSide('Kiri & Kanan')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-white text-plumDark shadow-2xs truncate">Keduanya</button>
           <button type="button" onclick="selectPumpSide('Kiri')" class="pump-side-btn py-2 px-1 rounded-lg text-[11px] font-medium text-rose-900/60 truncate">Kiri</button>
@@ -265,13 +261,11 @@
           <b>Panduan Power Pumping (60 Menit):</b> Pompa 20 mnt, istirahat 10 mnt, pompa 10 mnt, istirahat 10 mnt, lalu pompa 10 mnt.
         </div>
 
-        <!-- Big Timer Display -->
         <div class="my-6 text-center">
           <div id="timer-display" class="font-heading text-5xl font-bold text-plumDark tabular-nums tracking-tight">00:00</div>
           <p id="timer-status-text" class="text-xs text-rose-900/60 mt-1.5">Siap memulai pencatatan waktu</p>
         </div>
 
-        <!-- Timer Controls -->
         <div class="grid grid-cols-3 gap-2.5">
           <button id="btn-timer-toggle" type="button" onclick="toggleTimer()" class="col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -389,27 +383,31 @@
       </div>
     </main>
 
-    <!-- TAB 4: PENGATURAN & CLONE WIZARD (ADMIN) -->
+    <!-- TAB 4: PENGATURAN, PROFIL & ADMIN -->
     <main id="tab-settings" class="hidden px-4 pt-4 space-y-4">
       
-      <!-- Status Notifikasi HP -->
-      <div class="card-girly rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <h3 class="font-heading text-sm font-bold text-plumDark">Notifikasi Push Perangkat</h3>
-            <p id="notif-status-desc" class="text-xs text-rose-900/60 mt-0.5">Mengecek status izin notifikasi...</p>
-          </div>
-          <button onclick="requestNotificationPermission()" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-rosePrimary text-white text-xs font-semibold">
-            Aktifkan
-          </button>
+      <!-- Edit Profil Bunda & Bayi -->
+      <div class="card-girly rounded-2xl p-4 space-y-3.5">
+        <div class="border-b border-roseBorder pb-2">
+          <h3 class="font-heading text-sm font-bold text-plumDark">Profil Keluarga & Akses</h3>
+          <p class="text-[11px] text-rose-900/60">Informasi ini tampil di header dan pesan pengingat</p>
         </div>
-        <button onclick="sendTestNotification()" class="btn-press w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-roseSoft text-plumDark font-semibold text-xs border border-roseBorder hover:bg-pink-100/70">
-          <svg class="w-3.5 h-3.5 text-rosePrimary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-          </svg>
-          <span>Kirim Tes Notifikasi ke Perangkat</span>
-        </button>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-plumDark mb-1">Nama Bunda</label>
+            <input id="set-mom-name" type="text" placeholder="Bunda Ratna" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
+          </div>
+          <div>
+            <label class="block font-semibold text-plumDark mb-1">Nama Bayi</label>
+            <input id="set-baby-name" type="text" placeholder="Nama Si Kecil" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
+          </div>
+        </div>
+
+        <div class="text-xs">
+          <label class="block font-semibold text-plumDark mb-1">PIN Login Keluarga (Untuk HP Ayah & Bunda)</label>
+          <input id="set-user-pin" type="text" maxlength="6" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40 font-semibold tracking-widest" />
+        </div>
       </div>
 
       <!-- Pengaturan Masa Simpan & Jadwal Pumping -->
@@ -435,58 +433,103 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 text-xs pt-1">
-          <div>
-            <label class="block font-semibold text-plumDark mb-1">Interval Pumping (Jam)</label>
-            <input id="set-interval" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
-          </div>
-          <div>
-            <label class="block font-semibold text-plumDark mb-1">PIN Akses Pengguna</label>
-            <input id="set-user-pin" type="text" maxlength="6" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
-          </div>
+        <div class="text-xs pt-1">
+          <label class="block font-semibold text-plumDark mb-1">Interval Pengingat Pumping (Jam)</label>
+          <input id="set-interval" type="number" step="0.5" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/40" />
         </div>
 
         <button onclick="saveAppSettings()" class="btn-press w-full py-3 rounded-xl bg-plumDark text-white text-xs font-semibold">
-          Simpan Perubahan
+          Simpan Profil & Pengaturan
         </button>
       </div>
 
-      <!-- MENU KHUSUS ADMIN: CLONE & DEPLOY WIZARD -->
-      <div id="admin-clone-panel" class="hidden card-girly rounded-2xl p-4 border-rosePrimary/30 bg-lavenderSoft/50 space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-full bg-plumDark text-white text-[10px] font-bold tracking-wider">ADMIN</span>
-          <h3 class="font-heading text-sm font-bold text-plumDark">Clone Konfigurasi Klien Baru</h3>
-        </div>
-        <p class="text-xs text-rose-950/70 leading-relaxed">Hasilkan file <code>config.js</code> baru untuk deployment klien berikutnya.</p>
-
-        <div class="space-y-2.5 text-xs">
+      <!-- Status Notifikasi & Perangkat Terdaftar -->
+      <div class="card-girly rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-3">
           <div>
-            <label class="block font-semibold text-plumDark mb-1">Nama Aplikasi Klien</label>
-            <input id="clone-app-name" type="text" placeholder="Contoh: ASI-Ku Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
+            <h3 class="font-heading text-sm font-bold text-plumDark">Notifikasi Push & Suara</h3>
+            <p id="notif-status-desc" class="text-xs text-rose-900/60 mt-0.5">Mengecek status izin notifikasi...</p>
           </div>
+          <button onclick="requestNotificationPermission()" class="btn-press shrink-0 px-3.5 py-2 rounded-xl bg-rosePrimary text-white text-xs font-semibold">
+            Aktifkan
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="playNotificationChime()" class="btn-press inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white text-plumDark font-semibold text-xs border border-roseBorder hover:bg-roseSoft">
+            <svg class="w-3.5 h-3.5 text-rosePrimary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>Tes Suara</span>
+          </button>
+          <button onclick="sendTestNotification()" class="btn-press inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-roseSoft text-plumDark font-semibold text-xs border border-roseBorder hover:bg-pink-100/70">
+            <svg class="w-3.5 h-3.5 text-rosePrimary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span>Tes Push Notif</span>
+          </button>
+        </div>
+
+        <!-- Daftar Perangkat Terdaftar -->
+        <div class="pt-2 border-t border-roseBorder">
+          <p class="text-[11px] font-semibold text-plumDark mb-2">Perangkat Terhubung ke Akun Ini:</p>
+          <div id="connected-devices-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- MENU KHUSUS ADMIN: PENDAFTARAN & MANAJEMEN AKUN KLIEN -->
+      <div id="admin-clone-panel" class="hidden card-girly rounded-2xl p-4 border-rosePrimary/40 bg-lavenderSoft/40 space-y-4">
+        <div class="flex items-center justify-between border-b border-purple-200 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-plumDark text-white text-[10px] font-bold tracking-wider">ADMIN</span>
+            <h3 class="font-heading text-sm font-bold text-plumDark">Daftarkan & Kelola Akun Pengguna</h3>
+          </div>
+        </div>
+
+        <!-- Form Simpel Tambah Akun -->
+        <div class="space-y-2.5 text-xs bg-white p-3.5 rounded-xl border border-purple-100">
+          <p class="font-semibold text-plumDark">Buat Akun Keluarga Baru (Otomatis Terpisah)</p>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block font-semibold text-plumDark mb-1">Nama Bunda</label>
-              <input id="clone-mom-name" type="text" placeholder="Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
+              <label class="block font-medium text-rose-900/70 mb-1">Nama Bunda</label>
+              <input id="new-acc-mom" type="text" placeholder="Contoh: Bunda Sarah" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/30" />
             </div>
             <div>
-              <label class="block font-semibold text-plumDark mb-1">Nama Bayi</label>
-              <input id="clone-baby-name" type="text" placeholder="Baby Kenzo" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
+              <label class="block font-medium text-rose-900/70 mb-1">Nama Bayi</label>
+              <input id="new-acc-baby" type="text" placeholder="Contoh: Baby Kenzo" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/30" />
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-plumDark mb-1">URL Web App Google Apps Script Klien</label>
-            <input id="clone-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-white" />
+            <label class="block font-medium text-rose-900/70 mb-1">PIN Login Klien (4–6 Angka)</label>
+            <div class="flex gap-2">
+              <input id="new-acc-pin" type="text" inputmode="numeric" maxlength="6" placeholder="Contoh: 4589" class="w-full px-3 py-2 rounded-xl border border-roseBorder bg-roseSoft/30 font-bold tracking-widest" />
+              <button type="button" onclick="generateRandomPin()" class="btn-press shrink-0 px-3 py-2 rounded-xl bg-lavenderSoft text-lavenderText border border-purple-200 font-semibold">
+                Acak PIN
+              </button>
+            </div>
           </div>
+          <button type="button" onclick="createClientAccount()" class="btn-press w-full py-2.5 rounded-xl bg-plumDark text-white font-semibold shadow-2xs hover:bg-rose-950 transition">
+            Buatkan Akun Sekarang
+          </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="generateClientConfig('copy')" class="btn-press py-2.5 px-3 rounded-xl bg-plumDark text-white text-xs font-semibold">
-            Salin config.js
-          </button>
-          <button onclick="generateClientConfig('download')" class="btn-press py-2.5 px-3 rounded-xl bg-sageGreen text-white text-xs font-semibold">
-            Unduh config.js
-          </button>
+        <!-- Tabel Manajemen Akun -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-plumDark">Daftar Akun Pengguna Aktif</p>
+          <div class="overflow-x-auto rounded-xl border border-roseBorder bg-white">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-roseSoft/80 text-plumDark border-b border-roseBorder">
+                  <th class="py-2.5 px-3 font-semibold">Profil (Bunda & Bayi)</th>
+                  <th class="py-2.5 px-2 font-semibold">PIN</th>
+                  <th class="py-2.5 px-2 font-semibold">Status</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-accounts-tbody" class="divide-y divide-roseBorder/60"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -577,6 +620,47 @@
 
       <button onclick="submitNewStock()" class="btn-press w-full py-3 rounded-xl bg-rosePrimary text-white font-semibold text-xs shadow-xs">
         Simpan ke Inventaris Stok
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT AKUN KLIEN (ADMIN) -->
+  <div id="modal-edit-account" class="fixed inset-0 bg-plumDark/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl border border-roseBorder">
+      <div class="flex items-center justify-between border-b border-roseBorder pb-3">
+        <h3 class="font-heading text-sm font-bold text-plumDark">Edit Akun Pengguna</h3>
+        <button onclick="closeEditAccountModal()" class="p-1.5 rounded-xl bg-roseSoft text-plumDark hover:bg-pink-100">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <input id="edit-acc-famid" type="hidden" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-plumDark mb-1">Nama Bunda</label>
+          <input id="edit-acc-mom" type="text" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
+        </div>
+        <div>
+          <label class="block font-semibold text-plumDark mb-1">Nama Bayi</label>
+          <input id="edit-acc-baby" type="text" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-plumDark mb-1">PIN Login</label>
+            <input id="edit-acc-pin" type="text" inputmode="numeric" maxlength="6" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40 font-bold tracking-widest" />
+          </div>
+          <div>
+            <label class="block font-semibold text-plumDark mb-1">Status Akun</label>
+            <select id="edit-acc-status" class="w-full px-3 py-2.5 rounded-xl border border-roseBorder bg-roseSoft/40">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="submitEditAccount()" class="btn-press w-full py-3 rounded-xl bg-plumDark text-white font-semibold text-xs shadow-xs">
+        Simpan Perubahan Akun
       </button>
     </div>
   </div>
