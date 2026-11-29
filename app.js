@@ -626,11 +626,20 @@ function updateNotifStatusBadge() {
   }
 }
 
+let isRequestingNotif = false;
+
 async function requestNotificationPermission() {
+  if (isRequestingNotif) return;
   if (!messaging) {
     showToast('Layanan notifikasi belum siap', 'error');
     return;
   }
+
+  isRequestingNotif = true;
+  const bellBtn = document.getElementById('btn-notif-bell');
+  if (bellBtn) bellBtn.disabled = true;
+  showLoading(true, 'Mendaftarkan perangkat untuk notifikasi...');
+
   try {
     const permission = await Notification.requestPermission();
     updateNotifStatusBadge();
@@ -641,6 +650,10 @@ async function requestNotificationPermission() {
     }
   } catch (err) {
     showToast('Untuk iPhone, pastikan aplikasi dibuka dari Home Screen: ' + err.message, 'error');
+  } finally {
+    isRequestingNotif = false;
+    if (bellBtn) bellBtn.disabled = false;
+    showLoading(false);
   }
 }
 
