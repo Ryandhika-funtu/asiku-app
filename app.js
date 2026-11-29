@@ -591,7 +591,7 @@ function updateNextPumpingCountdown() {
   elLast.textContent = `Sesi terakhir: ${latest.jam_mulai} (${latest.total_ml} ml)`;
 
   if (diffMins <= 0) {
-    elCount.textContent = `Waktunya Pumping (Sejak Pukul ${jamTarget})`;
+    elCount.textContent = `Waktunya Pumping (Sejak ${jamTarget})`;
     elCount.classList.add('text-rosePrimary');
   } else {
     const h = Math.floor(diffMins / 60);
