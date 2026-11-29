@@ -1,31 +1,36 @@
 /**
- * ASI-Ku Frontend Application Logic (Professional Girly Baby Theme)
+ * ASI-Ku Frontend Application Logic
+ * (Multi-Tenant Family, Auto-Refresh Foreground, Web Audio Chime & Admin Account Manager)
  */
 
 let state = {
   pin: localStorage.getItem('asiku_pin') || '',
   role: localStorage.getItem('asiku_role') || 'user',
+  familyId: localStorage.getItem('asiku_family_id') || '',
   settings: {},
   stok: [],
   pumping: [],
+  devices: [],
+  accounts: [],
   filterLokasi: 'ALL',
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
   timerSeconds: 0,
   timerInterval: null,
   pumpSide: 'Kiri & Kanan',
-  chartInstance: null
+  chartInstance: null,
+  lastSyncEpoch: 0
 };
 
 let messaging = null;
+let isRequestingNotif = false;
 
 // ==========================================
-// 1. INITIALIZATION & PWA / iOS DETECTION
+// 1. INITIALIZATION & AUTO-REFRESH FOREGROUND
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('login-app-title').textContent = APP_CONFIG.appName;
   document.getElementById('header-app-name').textContent = APP_CONFIG.appName;
-  document.getElementById('header-greeting').textContent = APP_CONFIG.momName;
 
   setDefaultDateTimeInputs();
   initFirebasePush();
@@ -34,7 +39,34 @@ document.addEventListener('DOMContentLoaded', () => {
   if (state.pin) {
     verifyAndLoad(state.pin, true);
   }
+
+  // Update tampilan countdown pumping setiap 30 detik secara lokal
+  setInterval(() => {
+    if (state.pin && state.pumping.length > 0) {
+      updateNextPumpingCountdown();
+    }
+  }, 30000);
 });
+
+// Auto-refresh saat aplikasi kembali dibuka dari Home Screen / background
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.pin) {
+    triggerAutoSyncIfNeeded();
+  }
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && state.pin) {
+    triggerAutoSyncIfNeeded();
+  }
+});
+
+function triggerAutoSyncIfNeeded() {
+  // Hindari spam jika baru saja sync dalam 5 detik terakhir
+  if (Date.now() - state.lastSyncEpoch < 5000) return;
+  setDefaultDateTimeInputs();
+  refreshDashboard(true);
+}
 
 function setDefaultDateTimeInputs() {
   const now = new Date();
@@ -62,7 +94,37 @@ function checkIosInstallPrompt() {
 }
 
 // ==========================================
-// 2. API HELPER (ANTI-CORS TEXT/PLAIN POST)
+// 2. IN-APP NOTIFICATION CHIME (WEB AUDIO API)
+// ==========================================
+function playNotificationChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [587.33, 880.00, 1174.66]; // D5 - A5 - D6 lembut
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.14 + 0.45);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.46);
+    });
+  } catch (e) {
+    console.warn('Audio chime skipped:', e);
+  }
+}
+
+// ==========================================
+// 3. API HELPER (ANTI-CORS TEXT/PLAIN POST)
 // ==========================================
 async function callGasApi(action, payload = {}, customPin = null) {
   const body = JSON.stringify({
@@ -81,12 +143,12 @@ async function callGasApi(action, payload = {}, customPin = null) {
 }
 
 // ==========================================
-// 3. AUTHENTICATION (PIN USER & ADMIN)
+// 4. AUTHENTICATION (PIN USER & ADMIN)
 // ==========================================
 async function handleLogin() {
   const inputPin = document.getElementById('pin-input').value.trim();
   if (!inputPin) {
-    showToast('Masukkan PIN akses terlebih dahulu', 'error');
+    showToast('Masukkan PIN keluarga terlebih dahulu', 'error');
     return;
   }
   await verifyAndLoad(inputPin, false);
@@ -99,8 +161,10 @@ async function verifyAndLoad(pin, isSilent) {
     if (res.status === 'success') {
       state.pin = pin;
       state.role = res.role;
+      state.familyId = res.family_id;
       localStorage.setItem('asiku_pin', pin);
       localStorage.setItem('asiku_role', res.role);
+      localStorage.setItem('asiku_family_id', res.family_id);
 
       document.getElementById('pin-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
@@ -110,8 +174,8 @@ async function verifyAndLoad(pin, isSilent) {
         document.getElementById('admin-clone-panel').classList.remove('hidden');
       }
 
-      await refreshDashboard();
-      syncFcmTokenSilently();
+      await refreshDashboard(isSilent);
+      syncFcmTokenSilently(false);
     } else {
       localStorage.removeItem('asiku_pin');
       if (!isSilent) showToast(res.message || 'PIN tidak valid', 'error');
@@ -126,40 +190,49 @@ async function verifyAndLoad(pin, isSilent) {
 function logoutApp() {
   localStorage.removeItem('asiku_pin');
   localStorage.removeItem('asiku_role');
+  localStorage.removeItem('asiku_family_id');
   location.reload();
 }
 
 // ==========================================
-// 4. DASHBOARD & FIFO STOCK MANAGEMENT
+// 5. DASHBOARD & FIFO STOCK MANAGEMENT
 // ==========================================
-async function refreshDashboard() {
-  showLoading(true, 'Menyinkronkan inventaris ASI...');
+async function refreshDashboard(isSilent = false) {
+  if (!isSilent) showLoading(true, 'Menyinkronkan inventaris ASI...');
   try {
     const res = await callGasApi('getDashboard');
     if (res.status === 'success') {
+      state.lastSyncEpoch = Date.now();
       state.settings = res.settings || {};
       state.stok = res.stok || [];
       state.pumping = res.pumping || [];
+      state.devices = res.devices || [];
+      if (res.accounts) state.accounts = res.accounts;
 
-      if (state.settings.mom_name) {
-        document.getElementById('header-greeting').textContent = state.settings.mom_name;
-      }
-
+      updateHeaderIdentity();
       populateSettingsForm();
+      renderConnectedDevices();
       renderSummaryCards();
       renderStockList();
       renderPumpingHistory();
       updateNextPumpingCountdown();
       renderAnalyticsChart();
       renderCalendar();
+      if (state.role === 'admin') renderAdminAccountsTable();
     } else {
-      showToast(res.message || 'Gagal memuat data', 'error');
+      if (!isSilent) showToast(res.message || 'Gagal memuat data', 'error');
     }
   } catch (err) {
-    showToast('Gangguan koneksi: ' + err.message, 'error');
+    if (!isSilent) showToast('Gangguan koneksi: ' + err.message, 'error');
   } finally {
-    showLoading(false);
+    if (!isSilent) showLoading(false);
   }
+}
+
+function updateHeaderIdentity() {
+  const mom = state.settings.mom_name || APP_CONFIG.momName || 'Bunda';
+  const baby = state.settings.baby_name || APP_CONFIG.babyName || 'Si Kecil';
+  document.getElementById('header-greeting').textContent = `${mom} • ${baby}`;
 }
 
 function getDaysUntilExpiry(expDateStr) {
@@ -323,7 +396,7 @@ async function submitNewStock() {
     });
     if (res.status === 'success') {
       showToast('Kantong ASI berhasil ditambahkan ke inventaris', 'success');
-      await refreshDashboard();
+      await refreshDashboard(false);
     } else {
       showToast(res.message, 'error');
     }
@@ -338,7 +411,7 @@ async function markStockUsed(id, newStatus) {
     const res = await callGasApi('updateStockStatus', { id: id, status: newStatus });
     if (res.status === 'success') {
       showToast(newStatus === 'Terpakai' ? 'Status diperbarui: Sudah diminumkan' : 'Status diperbarui: Dibuang', 'success');
-      await refreshDashboard();
+      await refreshDashboard(false);
     }
   } finally {
     showLoading(false);
@@ -351,7 +424,7 @@ async function moveToFreezer(id) {
     const res = await callGasApi('moveStockLocation', { id: id, lokasi_baru: 'Freezer 2P' });
     if (res.status === 'success') {
       showToast(`Dipindahkan ke Freezer. Batas simpan baru: ${formatDisplayDate(res.tanggal_expired)}`, 'success');
-      await refreshDashboard();
+      await refreshDashboard(false);
     }
   } finally {
     showLoading(false);
@@ -359,7 +432,7 @@ async function moveToFreezer(id) {
 }
 
 // ==========================================
-// 5. PUMPING TIMER & SCHEDULE COUNTDOWN
+// 6. PUMPING TIMER & SCHEDULE COUNTDOWN
 // ==========================================
 function selectPumpSide(side) {
   state.pumpSide = side;
@@ -401,6 +474,12 @@ function toggleTimer() {
       const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
       const s = String(state.timerSeconds % 60).padStart(2, '0');
       document.getElementById('timer-display').textContent = `${m}:${s}`;
+
+      // Bunyikan chime lembut tepat saat mencapai menit ke-20
+      if (state.timerSeconds === 1200) {
+        playNotificationChime();
+        showToast('Durasi pumping telah mencapai 20 menit', 'success');
+      }
     }, 1000);
     btn.className = 'col-span-2 btn-press inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 text-white font-semibold text-xs shadow-xs';
     btn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Jeda Timer</span>`;
@@ -435,13 +514,14 @@ async function savePumpingSession() {
       sisi: state.pumpSide,
       total_ml: vol,
       lokasi_simpan: document.getElementById('pump-location').value,
-      simpan_ke_stok: autoStock
+      simpan_ke_stok: autoStock,
+      timestamp_selesai: Date.now()
     });
     if (res.status === 'success') {
       resetTimer();
       document.getElementById('pump-volume').value = '';
       showToast('Sesi pumping tersimpan & pengingat berikutnya dijadwalkan', 'success');
-      await refreshDashboard();
+      await refreshDashboard(false);
       switchTab('home');
     }
   } finally {
@@ -469,7 +549,11 @@ function renderPumpingHistory() {
 function updateNextPumpingCountdown() {
   const elCount = document.getElementById('next-pump-countdown');
   const elLast = document.getElementById('last-pump-info');
-  if (!state.pumping || state.pumping.length === 0) return;
+  if (!state.pumping || state.pumping.length === 0) {
+    elCount.textContent = 'Belum ada riwayat';
+    elLast.textContent = 'Catat sesi pertama di menu Pumping';
+    return;
+  }
 
   const latest = state.pumping[0];
   const intervalHrs = Number(state.settings.interval_pumping_jam || 3);
@@ -481,7 +565,7 @@ function updateNextPumpingCountdown() {
   elLast.textContent = `Sesi terakhir: ${latest.jam_mulai} (${latest.total_ml} ml)`;
 
   if (diffMins <= 0) {
-    elCount.textContent = `Waktunya Pumping (Pukul ${jamTarget})`;
+    elCount.textContent = `Waktunya Pumping (Sejak Pukul ${jamTarget})`;
     elCount.classList.add('text-rosePrimary');
   } else {
     const h = Math.floor(diffMins / 60);
@@ -492,7 +576,7 @@ function updateNextPumpingCountdown() {
 }
 
 // ==========================================
-// 6. ANALYTICS CHART & INTERACTIVE CALENDAR
+// 7. ANALYTICS CHART & INTERACTIVE CALENDAR
 // ==========================================
 function renderAnalyticsChart() {
   const ctx = document.getElementById('productionChart');
@@ -594,7 +678,7 @@ function showCalDayDetail(isoDate) {
 }
 
 // ==========================================
-// 7. FIREBASE CLOUD MESSAGING (PUSH NOTIF)
+// 8. FIREBASE CLOUD MESSAGING & CONNECTED DEVICES
 // ==========================================
 function initFirebasePush() {
   try {
@@ -602,6 +686,7 @@ function initFirebasePush() {
     messaging = firebase.messaging();
 
     messaging.onMessage((payload) => {
+      playNotificationChime();
       showToast(`${payload.notification.title}: ${payload.notification.body}`, 'success');
     });
 
@@ -626,8 +711,6 @@ function updateNotifStatusBadge() {
   }
 }
 
-let isRequestingNotif = false;
-
 async function requestNotificationPermission() {
   if (isRequestingNotif) return;
   if (!messaging) {
@@ -645,6 +728,7 @@ async function requestNotificationPermission() {
     updateNotifStatusBadge();
     if (permission === 'granted') {
       await syncFcmTokenSilently(true);
+      await refreshDashboard(true);
     } else {
       showToast('Izin notifikasi ditolak oleh browser/perangkat', 'error');
     }
@@ -673,16 +757,60 @@ async function syncFcmTokenSilently(showFeedback = false) {
         localStorage.setItem('asiku_device_id', deviceId);
       }
 
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const devLabel = `${navigator.platform || 'Perangkat'} (${isStandalone ? 'App' : 'Browser'})`;
+
       await callGasApi('saveToken', {
         device_id: deviceId,
-        device_name: navigator.platform || 'Perangkat Bunda',
+        device_name: devLabel,
         fcm_token: token
       });
 
-      if (showFeedback) showToast('Notifikasi perangkat berhasil didaftarkan', 'success');
+      if (showFeedback) {
+        playNotificationChime();
+        showToast('Notifikasi perangkat berhasil didaftarkan', 'success');
+      }
     }
   } catch (err) {
     if (showFeedback) showToast('Gagal mendaftarkan token perangkat: ' + err.message, 'error');
+  }
+}
+
+function renderConnectedDevices() {
+  const container = document.getElementById('connected-devices-list');
+  if (!container) return;
+  const currentDevId = localStorage.getItem('asiku_device_id') || '';
+
+  if (!state.devices || state.devices.length === 0) {
+    container.innerHTML = `<p class="text-[11px] text-rose-900/50">Belum ada perangkat yang mengaktifkan notifikasi.</p>`;
+    return;
+  }
+
+  container.innerHTML = state.devices.map(d => {
+    const isCurrent = d.device_id === currentDevId;
+    return `
+      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-roseSoft/50 border border-roseBorder text-[11px]">
+        <div class="min-w-0">
+          <p class="font-semibold text-plumDark truncate">${d.device_name} ${isCurrent ? '<span class="text-rosePrimary">(Perangkat Ini)</span>' : ''}</p>
+          <p class="text-[10px] text-rose-900/50">${d.device_id}</p>
+        </div>
+        <button onclick="removeDeviceToken('${d.device_id}')" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-roseBorder text-rose-600 font-semibold hover:bg-rose-50">
+          Hapus
+        </button>
+      </div>`;
+  }).join('');
+}
+
+async function removeDeviceToken(deviceId) {
+  showLoading(true, 'Menghapus perangkat...');
+  try {
+    const res = await callGasApi('deleteToken', { device_id: deviceId });
+    if (res.status === 'success') {
+      showToast('Token perangkat dihapus', 'success');
+      await refreshDashboard(true);
+    }
+  } finally {
+    showLoading(false);
   }
 }
 
@@ -691,6 +819,7 @@ async function sendTestNotification() {
   try {
     const res = await callGasApi('testNotif');
     if (res.status === 'success') {
+      playNotificationChime();
       showToast(`Notifikasi tes terkirim ke ${res.sentCount} perangkat`, 'success');
     } else {
       showToast(res.message, 'error');
@@ -701,77 +830,202 @@ async function sendTestNotification() {
 }
 
 // ==========================================
-// 8. SETTINGS & ADMIN CLONE WIZARD
+// 9. SETTINGS & PROFILE MANAGEMENT
 // ==========================================
 function populateSettingsForm() {
   const s = state.settings;
+  document.getElementById('set-mom-name').value = s.mom_name || '';
+  document.getElementById('set-baby-name').value = s.baby_name || '';
+  document.getElementById('set-user-pin').value = s.pin || '1234';
   document.getElementById('set-chiller').value = s.durasi_chiller_hari || 4;
   document.getElementById('set-f1p').value = s.durasi_freezer1p_hari || 14;
   document.getElementById('set-f2p').value = s.durasi_freezer2p_hari || 90;
   document.getElementById('set-deep').value = s.durasi_deepfreezer_hari || 180;
   document.getElementById('set-interval').value = s.interval_pumping_jam || 3;
-  document.getElementById('set-user-pin').value = s.user_pin || '1234';
 }
 
 async function saveAppSettings() {
-  showLoading(true, 'Menyimpan parameter...');
+  const newPin = document.getElementById('set-user-pin').value.trim();
+  if (!newPin || newPin.length < 4) {
+    showToast('PIN minimal 4 digit angka', 'error');
+    return;
+  }
+
+  showLoading(true, 'Menyimpan profil & pengaturan...');
   try {
     const res = await callGasApi('updateSettings', {
+      mom_name: document.getElementById('set-mom-name').value.trim(),
+      baby_name: document.getElementById('set-baby-name').value.trim(),
+      user_pin: newPin,
       durasi_chiller_hari: Number(document.getElementById('set-chiller').value),
       durasi_freezer1p_hari: Number(document.getElementById('set-f1p').value),
       durasi_freezer2p_hari: Number(document.getElementById('set-f2p').value),
       durasi_deepfreezer_hari: Number(document.getElementById('set-deep').value),
-      interval_pumping_jam: Number(document.getElementById('set-interval').value),
-      user_pin: document.getElementById('set-user-pin').value.trim()
+      interval_pumping_jam: Number(document.getElementById('set-interval').value)
     });
     if (res.status === 'success') {
-      showToast('Pengaturan berhasil diperbarui', 'success');
-      await refreshDashboard();
+      if (state.role === 'user') {
+        state.pin = newPin;
+        localStorage.setItem('asiku_pin', newPin);
+      }
+      showToast('Profil & pengaturan berhasil disimpan', 'success');
+      await refreshDashboard(false);
+    } else {
+      showToast(res.message || 'Gagal menyimpan pengaturan', 'error');
     }
   } finally {
     showLoading(false);
   }
 }
 
-function generateClientConfig(mode) {
-  const appName = document.getElementById('clone-app-name').value.trim() || 'ASI-Ku';
-  const momName = document.getElementById('clone-mom-name').value.trim() || 'Bunda';
-  const babyName = document.getElementById('clone-baby-name').value.trim() || 'Si Kecil';
-  const gasUrl = document.getElementById('clone-gas-url').value.trim() || 'ISI_URL_WEB_APP_GAS_KLIEN';
+// ==========================================
+// 10. ADMIN: CLIENT ACCOUNT REGISTRATION & TABLE
+// ==========================================
+function generateRandomPin() {
+  const randomPin = Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('new-acc-pin').value = String(randomPin);
+}
 
-  const newConfigObj = {
-    appName: appName,
-    tagline: `Sistem Manajemen Stok ASI & Pumping — ${momName}`,
-    momName: momName,
-    babyName: babyName,
-    gasWebAppUrl: gasUrl,
-    firebaseConfig: APP_CONFIG.firebaseConfig,
-    vapidKey: APP_CONFIG.vapidKey,
-    theme: {
-      primary: "#E15B88",
-      secondary: "#2D8A68",
-      accent: "#7C3AED",
-      bgMain: "#FFF9FB"
+async function createClientAccount() {
+  const momName = document.getElementById('new-acc-mom').value.trim();
+  const babyName = document.getElementById('new-acc-baby').value.trim();
+  const pin = document.getElementById('new-acc-pin').value.trim();
+
+  if (!momName || !pin) {
+    showToast('Nama Bunda dan PIN wajib diisi', 'error');
+    return;
+  }
+
+  showLoading(true, 'Membuat akun keluarga baru...');
+  try {
+    const res = await callGasApi('adminCreateAccount', {
+      mom_name: momName,
+      baby_name: babyName || 'Si Kecil',
+      pin: pin
+    });
+    if (res.status === 'success') {
+      document.getElementById('new-acc-mom').value = '';
+      document.getElementById('new-acc-baby').value = '';
+      document.getElementById('new-acc-pin').value = '';
+      state.accounts = res.accounts || [];
+      renderAdminAccountsTable();
+      showToast(`Akun ${momName} berhasil dibuat (PIN: ${pin})`, 'success');
+    } else {
+      showToast(res.message, 'error');
     }
-  };
+  } finally {
+    showLoading(false);
+  }
+}
 
-  const fileContent = `const APP_CONFIG = ${JSON.stringify(newConfigObj, null, 2)};\n`;
+function renderAdminAccountsTable() {
+  const tbody = document.getElementById('admin-accounts-tbody');
+  if (!tbody) return;
 
-  if (mode === 'copy') {
-    navigator.clipboard.writeText(fileContent);
-    showToast('Kode config.js klien berhasil disalin ke clipboard', 'success');
-  } else {
-    const blob = new Blob([fileContent], { type: 'application/javascript' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'config.js';
-    a.click();
-    showToast('File config.js klien berhasil diunduh', 'success');
+  if (!state.accounts || state.accounts.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-3 text-center text-rose-900/50">Belum ada akun terdaftar.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.accounts.map(acc => {
+    const isActive = acc.status === 'Aktif';
+    const statusBadge = isActive
+      ? `<span class="px-2 py-0.5 rounded-full bg-sageSoft text-sageGreen font-semibold text-[10px]">Aktif</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[10px]">Nonaktif</span>`;
+
+    const deleteBtn = acc.family_id === 'FAM-MAIN'
+      ? ''
+      : `<button onclick="deleteClientAccount('${acc.family_id}', '${acc.mom_name}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-semibold hover:bg-rose-100">Hapus</button>`;
+
+    return `
+      <tr>
+        <td class="py-2.5 px-3">
+          <p class="font-bold text-plumDark">${acc.mom_name}</p>
+          <p class="text-[10px] text-rose-900/60">Bayi: ${acc.baby_name} • ${acc.bag_count || 0} kantong (${acc.total_ml || 0} ml)</p>
+        </td>
+        <td class="py-2.5 px-2 font-mono font-bold text-plumDark">${acc.pin}</td>
+        <td class="py-2.5 px-2">${statusBadge}</td>
+        <td class="py-2.5 px-3 text-right">
+          <div class="inline-flex items-center gap-1">
+            <button onclick="openEditAccountModal('${acc.family_id}')" class="px-2 py-1 rounded-lg bg-lavenderSoft text-lavenderText border border-purple-200 font-semibold">Edit</button>
+            ${deleteBtn}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function openEditAccountModal(familyId) {
+  const acc = state.accounts.find(a => a.family_id === familyId);
+  if (!acc) return;
+
+  document.getElementById('edit-acc-famid').value = acc.family_id;
+  document.getElementById('edit-acc-mom').value = acc.mom_name;
+  document.getElementById('edit-acc-baby').value = acc.baby_name;
+  document.getElementById('edit-acc-pin').value = acc.pin;
+  document.getElementById('edit-acc-status').value = acc.status;
+
+  document.getElementById('modal-edit-account').classList.remove('hidden');
+  document.getElementById('modal-edit-account').classList.add('flex');
+}
+
+function closeEditAccountModal() {
+  document.getElementById('modal-edit-account').classList.add('hidden');
+  document.getElementById('modal-edit-account').classList.remove('flex');
+}
+
+async function submitEditAccount() {
+  const familyId = document.getElementById('edit-acc-famid').value;
+  const momName = document.getElementById('edit-acc-mom').value.trim();
+  const babyName = document.getElementById('edit-acc-baby').value.trim();
+  const pin = document.getElementById('edit-acc-pin').value.trim();
+  const status = document.getElementById('edit-acc-status').value;
+
+  if (!momName || !pin) {
+    showToast('Nama Bunda dan PIN wajib diisi', 'error');
+    return;
+  }
+
+  closeEditAccountModal();
+  showLoading(true, 'Memperbarui akun...');
+  try {
+    const res = await callGasApi('adminUpdateAccount', {
+      family_id: familyId,
+      mom_name: momName,
+      baby_name: babyName,
+      pin: pin,
+      status: status
+    });
+    if (res.status === 'success') {
+      state.accounts = res.accounts || [];
+      renderAdminAccountsTable();
+      showToast('Data akun berhasil diperbarui', 'success');
+    } else {
+      showToast(res.message, 'error');
+    }
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function deleteClientAccount(familyId, momName) {
+  showLoading(true, `Menghapus akun ${momName}...`);
+  try {
+    const res = await callGasApi('adminDeleteAccount', { family_id: familyId });
+    if (res.status === 'success') {
+      state.accounts = res.accounts || [];
+      renderAdminAccountsTable();
+      showToast(`Akun ${momName} telah dihapus`, 'success');
+    } else {
+      showToast(res.message, 'error');
+    }
+  } finally {
+    showLoading(false);
   }
 }
 
 // ==========================================
-// 9. UI NAVIGATION, DATE FORMATTER & TOAST
+// 11. UI NAVIGATION, DATE FORMATTER & TOAST
 // ==========================================
 function switchTab(tabName) {
   ['home', 'pumping', 'analytics', 'settings'].forEach(t => {
